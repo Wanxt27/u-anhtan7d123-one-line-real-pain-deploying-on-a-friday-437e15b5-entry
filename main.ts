@@ -6,7 +6,7 @@ import { join } from "node:path";
 const MAX_CHARS = 140;
 
 const line =
-  "Deployed Friday at 4:58; by 5:03, my pager had RSVP'd yes to date night, a wedding, and brunch — without me.";
+  "Deployed Friday at 4:58; by 5:03 my pager had RSVP'd yes to date night, a wedding, and brunch — without me.";
 
 function check(text: string): void {
   const chars = [...text].length;
@@ -18,6 +18,12 @@ function check(text: string): void {
   }
   if (/[\r\n\t]/.test(text)) {
     throw new Error("line must be a single line without tabs");
+  }
+  if (/ {2,}/.test(text) || /[\u0000-\u001f\u007f]/.test(text)) {
+    throw new Error("line must not contain double spaces or control characters");
+  }
+  if (Buffer.from(text, "utf8").toString("utf8") !== text) {
+    throw new Error("line must round-trip as UTF-8");
   }
 }
 
